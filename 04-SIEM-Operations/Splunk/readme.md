@@ -1,124 +1,65 @@
-#  Splunk
+# Investigation with Splunk
 
-##  Overview
+Hands-on SOC investigation walkthroughs built inside **Splunk Enterprise Security (ES)**, simulating the day-to-day workflow of an L1 SOC Analyst: triaging alerts from the queue, pivoting through raw events, enriching with asset/identity context, and documenting findings on a timeline.
 
-Splunk is a Security Information and Event Management (SIEM) platform used to collect, index, search, monitor, and analyze machine-generated data from endpoints, servers, network devices, applications, and cloud environments.
-
-It enables Security Operations Center (SOC) analysts to detect threats, investigate incidents, perform threat hunting, and monitor an organization's security posture in real time.
+This folder contains screenshot evidence from two investigation scenarios.
 
 ---
 
-#  Objectives
+## Scenario 1 — Anomalous VPN Connection
 
-- Understand the fundamentals of Splunk
-- Learn SIEM architecture and workflows
-- Analyze security logs using SPL (Search Processing Language)
-- Monitor security events and alerts
-- Perform log correlation and incident investigation
-- Gain hands-on SOC investigation experience
+**Goal:** Investigate a flagged VPN connection alert surfaced in the Splunk ES Analyst Queue and determine whether it represents legitimate remote access or unauthorized activity.
 
----
+**Workflow:**
+1. **Analyst Queue** – Picked up the notable event from the ES incident review queue.
+2. **VPN Connection Search** – Ran an SPL search to pull all VPN authentication events tied to the alert (source IP, user, timestamp, geo/location).
+3. **Expanded Event Details** – Drilled into the raw event to review full field data — session duration, auth method, and any related events around the same time window.
+4. **Asset & Identity Lookup** – Cross-referenced the source IP/user against asset and identity lookups in ES to confirm whether the device and account matched known, authorized inventory.
 
-#  Core Features
+**What this demonstrates:** alert triage discipline, SPL query writing, and the habit of *never trusting an alert at face value* — validating identity and asset context before making a verdict.
 
-- Centralized Log Management
-- Real-time Monitoring
-- Alerting and Notifications
-- Dashboards & Visualizations
-- Event Correlation
-- Threat Hunting
-- Security Investigation
-- Incident Response Support
-- Data Analytics
-- Reporting and Compliance
+> *[Verdict: "Alert triaged and investigated. Asset context, VPN activity, and event telemetry were validated. No additional suspicious behavior was identified, and the alert was closed as benign."]*
+
+| Analyst Queue | VPN Connection Search |
+|---|---|
+| ![Analyst Queue](Screenshots/8-splunk-es-analyst-queue.png) | ![VPN Connection Search](Screenshots/10-vpn-connection-search.png) |
+
+| Expanded Event Details | Asset & Identity Lookup |
+|---|---|
+| ![Expanded Event Details](Screenshots/11-expanded-event-details.png) | ![Asset Identity Lookup](Screenshots/12-asset-identity-lookup.png) |
 
 ---
 
-#  Splunk in a SOC
+## Scenario 2 — Suspicious `wevtutil` Execution (Anti-Forensics Indicator)
 
-Splunk acts as the central platform where logs from multiple sources are collected and analyzed.
+**Goal:** Investigate a suspicious use of `wevtutil.exe`, a native Windows utility that can be abused to **clear or manipulate Windows Event Logs** — a common technique attackers use to cover their tracks after gaining access.
 
-Common log sources include:
+**Workflow:**
+1. **Suspicious Command Detection** – Identified `wevtutil` execution in process/command-line logs, a red flag since it's rarely run by normal users.
+2. **Intermediate Findings** – Correlated the command with surrounding endpoint activity to build context around what happened before/after the log-clearing attempt.
+3. **Timeline Reconstruction** – Built an event timeline to establish sequence and scope of activity, supporting root-cause and impact analysis.
 
-- Windows Event Logs
-- Linux Syslogs
-- Firewall Logs
-- VPN Logs
-- DNS Logs
-- Proxy Logs
-- IDS/IPS Alerts
-- Endpoint Security (EDR)
-- Cloud Platforms (AWS, Azure, GCP)
-- Active Directory
-- Web Servers
-- Authentication Logs
+**What this demonstrates:** recognizing living-off-the-land (LOLBin) techniques, understanding MITRE ATT&CK **T1070.001 (Indicator Removal – Clear Windows Event Logs)**, and the ability to reconstruct attacker activity from fragmented log evidence.
 
-SOC analysts use Splunk to:
+> *[Verdict: "Confirmed suspicious activity. Timeline correlation and process analysis indicated potential defense evasion, warranting escalation to the Incident Response team"]*
 
-- Monitor security events
-- Detect suspicious activity
-- Investigate alerts
-- Correlate events across systems
-- Hunt for threats
-- Support incident response
-- Generate security reports
+| Suspicious `wevtutil` Detection | Intermediate Findings |
+|---|---|
+| ![Suspicious wevtutil](Screenshots/14-suspisious-wevtutil-investigation.png) | ![Intermediate Findings](Screenshots/16-intermediate-findings.png) |
+
+![Timeline Reconstruction](Screenshots/17intermediate-finfings-timeline.png)
+*Timeline Reconstruction*
 
 ---
 
-#  Typical SOC Workflow
-
-1. Collect logs from multiple sources
-2. Index and normalize data
-3. Search using SPL
-4. Correlate related events
-5. Investigate suspicious activity
-6. Validate findings
-7. Escalate confirmed incidents
-8. Document and close investigations
+## Skills Demonstrated
+- Splunk ES incident review & alert triage
+- SPL (Search Processing Language) query writing
+- Log correlation and event timeline reconstruction
+- Asset & identity enrichment for context-driven decisions
+- MITRE ATT&CK mapping (anti-forensics / indicator removal)
+- Clear, evidence-based investigation documentation
 
 ---
 
-#  Skills Demonstrated
-
-- SIEM Fundamentals
-- Log Analysis
-- SPL Queries
-- Event Correlation
-- Security Monitoring
-- Threat Hunting
-- Alert Triage
-- Incident Investigation
-- Dashboard Analysis
-- Security Operations
-
----
-
-#  Splunk Components
-
-- Forwarders
-  - Universal Forwarder
-  - Heavy Forwarder
-
-- Indexers
-  - Store and index incoming data
-
-- Search Heads
-  - Search and visualize indexed data
-
-- Deployment Server
-  - Manage forwarder configurations
-
-- License Manager
-  - Manage licensing across deployments
-
-- Cluster Manager
-  - Manage indexer clusters
-
----
-
-#  Splunk Products
-
-- Splunk Enterprise
-- Splunk Cloud Platform
-- Splunk Enterprise Security (ES)
-- Splunk SOAR (Security
+*Part of my [SOC-Portfolio](https://github.com/andyydz/SOC-Portfolio) — a collection of hands-on blue team investigations across Splunk, Elastic (ELK), Wazuh, and Wireshark.*
